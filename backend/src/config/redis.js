@@ -1,17 +1,23 @@
 import IORedis from "ioredis";
+import { Config } from "./config.js";
 
 export const redisConnection = new IORedis({
-  host: process.env.REDIS_HOST || "127.0.0.1",
-  port: Number(process.env.REDIS_PORT || 6379),
-  password: process.env.REDIS_PASSWORD || undefined,
+  host: Config.redis.host || "127.0.0.1",
+  port: Number(Config.redis.port || 6379),
+  password: Config.redis.password || undefined,
   maxRetriesPerRequest: null,
 });
 
-export function createRedisConnection() {
-  return new IORedis({
-    host: process.env.REDIS_HOST || "127.0.0.1",
-    port: Number(process.env.REDIS_PORT || 6379),
-    password: process.env.REDIS_PASSWORD || undefined,
-    maxRetriesPerRequest: null,
-  });
-}
+
+redisConnection.on("error", (err) => {
+  console.error("Redis connection error:", err);
+});
+
+redisConnection.on("connect", () => {
+  console.log("Redis connected");
+});
+
+redisConnection.on("reconnecting", () => {
+  console.log("Redis reconnecting...");
+});
+

@@ -8,11 +8,14 @@ import alertRoutes from "./routes/alert.routes.js";
 import summaryRoutes from "./routes/summary.routes.js";
 import monitorRoutes from "./routes/monitor.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
+import cookieParser from "cookie-parser"
+import { Config } from "./config/config.js";
 
 const app = express();
 
-app.use(cors({ origin: process.env.FRONTEND_URL || true, credentials: true }));
+app.use(cors({ origin: Config.frontendUrl || true, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 app.use(passport.initialize());
 
 import path from "path";
@@ -29,6 +32,7 @@ app.get("/api/docs", (_req, res) => {
   const pdfPath = path.join(__dirname, "../docs/API_DOCUMENTATION.pdf");
   res.sendFile(pdfPath);
 });
+
 
 app.use("/api/auth", authRoutes);
 app.use("/api/websites", websiteRoutes);

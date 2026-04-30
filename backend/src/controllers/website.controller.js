@@ -1,14 +1,6 @@
 import Website, { allowedLocations } from "../models/Website.js";
 import { scheduleWebsiteMonitor } from "../queues/monitorQueue.js";
 
-function isValidUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch (_error) {
-    return false;
-  }
-}
 
 function normalizeLocations(locations) {
   if (!Array.isArray(locations) || locations.length === 0) {
@@ -29,14 +21,6 @@ function normalizeLocations(locations) {
 export async function createWebsite(req, res, next) {
   try {
     const { name, url, locations } = req.body;
-
-    if (!name || !url) {
-      return res.status(400).json({ message: "name and url are required" });
-    }
-
-    if (!isValidUrl(url)) {
-      return res.status(400).json({ message: "url must be a valid http or https URL" });
-    }
 
     const website = await Website.create({
       userId: req.user._id,

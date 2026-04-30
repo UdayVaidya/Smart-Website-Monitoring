@@ -1,20 +1,22 @@
 import axios from "axios";
+import { Config } from "../config/config.js";
 
 export async function deliverWebhookAlerts(message) {
   const deliveries = [];
+  const { slackWebhook, discordWebhook, telegramBotToken, telegramChatId } = Config.alerts;
 
-  if (process.env.SLACK_WEBHOOK_URL) {
-    deliveries.push(axios.post(process.env.SLACK_WEBHOOK_URL, { text: message }));
+  if (slackWebhook) {
+    deliveries.push(axios.post(slackWebhook, { text: message }));
   }
 
-  if (process.env.DISCORD_WEBHOOK_URL) {
-    deliveries.push(axios.post(process.env.DISCORD_WEBHOOK_URL, { content: message }));
+  if (discordWebhook) {
+    deliveries.push(axios.post(discordWebhook, { content: message }));
   }
 
-  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+  if (telegramBotToken && telegramChatId) {
     deliveries.push(
-      axios.post(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        chat_id: process.env.TELEGRAM_CHAT_ID,
+      axios.post(`https://api.telegram.org/bot${telegramBotToken}/sendMessage`, {
+        chat_id: telegramChatId,
         text: message,
       })
     );

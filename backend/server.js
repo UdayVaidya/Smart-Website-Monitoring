@@ -1,10 +1,10 @@
-import "dotenv/config";
 import app from "./src/app.js";
 import connectDB from "./src/config/db.js";
 import configurePassport from "./src/config/passport.js";
 import { startMonitoringJob } from "./src/jobs/monitor.job.js";
+import { Config } from "./src/config/config.js";
 
-const port = process.env.PORT || 5000;
+const port = Config.port;
 
 async function startServer() {
   await connectDB();

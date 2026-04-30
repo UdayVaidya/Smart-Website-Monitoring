@@ -1,10 +1,11 @@
 import cron from "node-cron";
 import { monitorAllWebsites } from "../services/monitor.service.js";
+import { Config } from "../config/config.js";
 
 let task;
 
 export function startMonitoringJob() {
-  const schedule = process.env.MONITOR_CRON || "*/1 * * * *";
+  const schedule = Config.monitor.cron;
 
   if (task) return task;
 

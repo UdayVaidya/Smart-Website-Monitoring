@@ -2,6 +2,7 @@ import axios from "axios";
 import Website from "../models/Website.js";
 import Log from "../models/Log.js";
 import { maybeCreateAlert } from "./alert.service.js";
+import { Config } from "../config/config.js";
 
 const latencyOffsets = {
   India: 0,
@@ -18,7 +19,7 @@ export async function checkWebsiteFromLocation(website, location) {
 
   try {
     const response = await axios.get(website.url, {
-      timeout: Number(process.env.REQUEST_TIMEOUT_MS || 5000),
+      timeout: Config.monitor.timeoutMs,
       validateStatus: () => true,
     });
 

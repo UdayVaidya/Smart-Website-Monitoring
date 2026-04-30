@@ -1,6 +1,7 @@
-import axios from "axios";
 import Log from "../models/Log.js";
 import Monitor from "../models/Monitor.js";
+import { Config } from "../config/config.js";
+import { aiService } from "./ai.service.js";
 
 function buildFallbackSummary(monitor, logs) {
   if (logs.length === 0) {
@@ -25,6 +26,8 @@ function serializeLogs(logs) {
     status: log.status,
     latency: log.latency,
     checkedAt: log.checkedAt,
+    statusCode: log.statusCode,
+    errorMessage: log.errorMessage,
   }));
 }
 
@@ -37,36 +40,14 @@ export async function generateIncidentSummary(monitorId) {
   const logs = await Log.find({ monitorId }).sort({ checkedAt: -1 }).limit(20);
   const fallbackSummary = buildFallbackSummary(monitor, logs);
 
-  if (!process.env.AI_API_URL || !process.env.AI_API_KEY) {
+  if (!Config.ai.apiKey) {
     return fallbackSummary;
   }
 
   try {
-    const response = await axios.post(
-      process.env.AI_API_URL,
-      {
-        model: process.env.AI_MODEL || "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: "You are a DevOps assistant. Summarize recent website monitoring logs into a short, concise root-cause analysis paragraph suitable for an alert message. Do not include introductory text, just the summary.",
-          },
-          {
-            role: "user",
-            content: `Monitor: ${monitor.name} (${monitor.url}). Recent Logs: ${JSON.stringify(serializeLogs(logs))}`,
-          },
-        ],
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${process.env.AI_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        timeout: 10000,
-      }
-    );
-
-    return response.data?.choices?.[0]?.message?.content || fallbackSummary;
+    const serialized = serializeLogs(logs);
+    const aiSummary = await aiService.generateIncidentSummary(monitor, serialized);
+    return aiSummary || fallbackSummary;
   } catch (_error) {
     return fallbackSummary;
   }
